@@ -215,7 +215,7 @@
         UPTD SDN MEKARJAYA 13
       </p>
       <p class="text-slate-200 text-xs sm:text-sm max-w-md mx-auto leading-relaxed mb-7">
-        Sistem Evaluasi &amp; Penguatan Tes Kemampuan Akademik (TKA) Semester Ganjil Tahun Pelajaran 2026/2027. Dilengkapi <strong>Mode Ujian Terkunci (Anti-Pindah Tab)</strong>, penilaian otomatis, analisis kompetensi, dan pembahasan lengkap.
+        Sistem Evaluasi &amp; Penguatan Tes Kemampuan Akademik (TKA) Semester Ganjil Tahun Pelajaran 2026/2027. Dilengkapi <strong>Mode Ujian Terkunci (Anti-Pindah Tab)</strong>, penilaian otomatis, dan analisis kompetensi.
       </p>
 
       <!-- Indikator Loading / Ready -->
@@ -549,7 +549,7 @@
     </main>
   </section>
 
-  <!-- ==================== 4. HASIL, ANALISIS TKA, REVIEW & PEMBAHASAN ==================== -->
+  <!-- ==================== 4. HASIL & ANALISIS TKA ==================== -->
   <section id="viewResult" class="hidden min-h-screen flex flex-col bg-slate-100">
     <header class="bg-[#0f294a] text-white shadow-md no-print">
       <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -622,25 +622,6 @@
               <span>Guru Kelas 6: <strong>Handrian Novianto</strong></span>
             </div>
           </div>
-        </div>
-      </div>
-
-      <!-- Review & Pembahasan Lengkap -->
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-slate-100">
-          <div>
-            <h3 class="text-lg font-extrabold text-slate-900">Review Jawaban &amp; Pembahasan Lengkap</h3>
-            <p class="text-xs text-slate-500">Pelajari kunci jawaban dan pembahasan setiap butir soal di bawah ini</p>
-          </div>
-          <div class="flex flex-wrap gap-2 no-print">
-            <button onclick="filterReview('ALL')" id="revFilterALL" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white">Semua Soal</button>
-            <button onclick="filterReview('WRONG')" id="revFilterWRONG" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Perlu Diperbaiki (Salah)</button>
-            <button onclick="filterReview('RIGHT')" id="revFilterRIGHT" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Jawaban Benar</button>
-          </div>
-        </div>
-
-        <div id="reviewListContainer" class="space-y-4">
-          <!-- Daftar pembahasan dirender via JS -->
         </div>
       </div>
     </main>
@@ -1167,7 +1148,7 @@
       },
       lastResult: null,
       allRecords: [],
-      gasWebhookUrl: "https://script.google.com/macros/s/AKfycbwpJPur0b8MqtY5YGMZEST37d88RCMFQySQvk_rnmqmjC8s6YlpgeovghiocSiL1jai/exec", // URL Google Apps Script permanen
+      gasWebhookUrl: "https://script.google.com/macros/s/AKfycbwpJPur0b8MqtY5YGMZEST37d88RCMFQySQvk_rnmqmjC8s6YlpgeovghiocSiL1jai/exec",
       firebaseReady: false,
       fbUser: null,
       fbDb: null
@@ -2191,7 +2172,6 @@
       let wrongCount = 0;
 
       const domainStats = {}; // { domain: { earned, max, totalQ, correctQ } }
-      const reviewItems = [];
 
       questions.forEach((qObj) => {
         const userAnsRaw = answers[qObj.no] || "";
@@ -2247,18 +2227,6 @@
         } else {
           wrongCount += 1;
         }
-
-        reviewItems.push({
-          no: qObj.no,
-          type: qObj.type,
-          domain: qObj.domain,
-          q: qObj.q,
-          opts: qObj.opts || null,
-          userAns: userAnsClean || "(Tidak dijawab)",
-          correctAns: qObj.ans,
-          isCorrect,
-          exp: qObj.exp
-        });
       });
 
       const finalScore = maxPoints > 0 ? Math.round((earnedPoints / maxPoints) * 100) : 0;
@@ -2301,7 +2269,6 @@
         violationLogs: appState.exam.violationLogs || [],
         analisisRingkas,
         domainArray,
-        reviewItems,
         syncedDrive: false
       };
 
@@ -2372,77 +2339,12 @@
       if (record.nilai >= 90) {
         feedbackMsg = `Luar biasa, ${record.nama}! Penguasaan materi TKA ${record.mapel} kamu sangat memuaskan. Pertahankan ketelitian dan semangat belajarmu di kelas VI!`;
       } else if (record.nilai >= 75) {
-        feedbackMsg = `Bagus sekali, ${record.nama}! Kamu telah berhasil melampaui KKM Remedial SAS (75). Tetap pelajari kembali beberapa butir soal yang masih keliru agar semakin mahir.`;
+        feedbackMsg = `Bagus sekali, ${record.nama}! Kamu telah berhasil melampaui KKM Remedial SAS (75). Tetap semangat belajar agar semakin mahir!`;
       } else {
-        feedbackMsg = `Tetap semangat, ${record.nama}! Hasil ini menjadi bahan evaluasi untuk memperkuat pemahamanmu, khususnya pada materi "${weakest ? weakest.domain : record.mapel}". Pelajari pembahasan di bawah ini lalu coba kembali.`;
+        feedbackMsg = `Tetap semangat, ${record.nama}! Hasil ini menjadi bahan evaluasi untuk memperkuat pemahamanmu, khususnya pada materi "${weakest ? weakest.domain : record.mapel}". Pelajari kembali materinya dengan saksama.`;
       }
       document.getElementById("resFeedbackText").textContent = feedbackMsg;
       document.getElementById("resTipsText").textContent = subMeta ? subMeta.tips : "";
-
-      filterReview("ALL");
-    }
-
-    function filterReview(mode) {
-      if (!appState.lastResult) return;
-      ["ALL", "WRONG", "RIGHT"].forEach((m) => {
-        const btn = document.getElementById("revFilter" + m);
-        if (m === mode) {
-          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white";
-        } else {
-          btn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200";
-        }
-      });
-
-      const items = appState.lastResult.reviewItems.filter((item) => {
-        if (mode === "WRONG") return !item.isCorrect;
-        if (mode === "RIGHT") return item.isCorrect;
-        return true;
-      });
-
-      const container = document.getElementById("reviewListContainer");
-      if (items.length === 0) {
-        container.innerHTML = `<div class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-2xl">Tidak ada soal pada kategori filter ini.</div>`;
-        return;
-      }
-
-      container.innerHTML = items.map((item) => {
-        const statusBadge = item.isCorrect
-          ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">✔ Benar</span>`
-          : `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold">✘ Perlu Diperbaiki</span>`;
-
-        let optsHtml = "";
-        if (item.type === "pg" && item.opts) {
-          const letters = ["A", "B", "C", "D"];
-          optsHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-3 text-xs">` +
-            item.opts.map((txt, idx) => {
-              const l = letters[idx];
-              const isKey = l === item.correctAns;
-              const isUser = l === item.userAns;
-              let cls = "bg-slate-50 border-slate-200 text-slate-700";
-              if (isKey) cls = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
-              else if (isUser && !item.isCorrect) cls = "bg-rose-50 border-rose-400 text-rose-900 font-semibold";
-              return `<div class="p-2.5 rounded-xl border ${cls}">${l}. ${txt}</div>`;
-            }).join("") + `</div>`;
-        }
-
-        return `
-          <div class="p-5 rounded-2xl border ${item.isCorrect ? "border-emerald-200 bg-emerald-50/20" : "border-rose-200 bg-rose-50/20"}">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <span class="text-xs font-bold text-slate-500 uppercase">Materi: ${item.domain}</span>
-              ${statusBadge}
-            </div>
-            <div class="text-sm font-semibold text-slate-900 whitespace-pre-line mb-2">${item.q}</div>
-            ${optsHtml}
-            <div class="text-xs space-y-1 mt-2 pt-2 border-t border-slate-200/80">
-              <div><span class="text-slate-500">Jawaban Siswa:</span> <strong class="${item.isCorrect ? "text-emerald-700" : "text-rose-700"}">${escapeHtml(item.userAns)}</strong></div>
-              <div><span class="text-slate-500">Kunci Jawaban:</span> <strong class="text-emerald-700">${escapeHtml(item.correctAns)}</strong></div>
-              <div class="mt-2 p-3 rounded-xl bg-blue-50/80 text-blue-950 leading-relaxed">
-                <strong>Pembahasan:</strong> ${item.exp}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
     }
 
     /*************************************************************************
